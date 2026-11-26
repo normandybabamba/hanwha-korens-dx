@@ -147,26 +147,6 @@
     .kr-mcard{border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;}
     .kr-mcard .im{height:205px;background:#060D1A;display:flex;align-items:center;justify-content:center;}
     .kr-mcard .im img{max-width:100%;max-height:100%;object-fit:contain;}
-
-    /* ===== 모바일 · 갤럭시 폴드 대응 ===== */
-    html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-    .rot-btn{display:none;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:#1E293B;color:#E2E8F0;font-size:12px;font-weight:700;border:1px solid #334155;}
-    html.mob .rot-btn{display:inline-flex;}
-    html.rot body{position:fixed;top:0;left:0;width:var(--vh);height:var(--vw);transform:rotate(90deg) translateY(-100%);transform-origin:top left;overflow:hidden;}
-    html.cmp header{height:38px;padding-left:10px;padding-right:10px;}
-    html.cmp .hdr-brand{display:none;}
-    html.cmp header .flex.items-center.gap-2 > button:not(#btn-uc):not(#btn-rot){display:none;}
-    html.cmp .uc-btn{padding:4px 9px;font-size:10.5px;}
-    html.cmp nav{padding-top:5px;padding-bottom:6px;}
-    html.cmp nav .nav-dots{display:none;}
-    html.cmp .fl-arrow{display:none;}
-    html.cmp #viewport-wrapper{padding:6px;}
-    #deck-stage{position:absolute !important;left:50%;top:50%;flex-shrink:0;}
-    html.rot header, html.rot nav{display:none !important;}
-    .rot-ctl{display:none;}
-    html.rot .rot-ctl{display:flex;position:fixed;z-index:60;right:8px;top:8px;gap:6px;}
-    html.rot .rot-ctl button{padding:5px 9px;border-radius:8px;background:rgba(15,23,42,.85);color:#fff;font-size:11px;font-weight:700;border:1px solid #334155;}
-    html.rot .rot-ctl .uc{background:#fff;color:#0B1528;}
     .kr-logo{height:11px;width:auto;display:block;}
     .hw-sym{height:34px;width:auto;flex-shrink:0;}
     .uc-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:6px;background:#fff;color:#0B1528;font-size:11px;font-weight:800;letter-spacing:.06em;}
@@ -192,54 +172,15 @@
     .ucl-st{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;}
     .kr-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;text-shadow:0 1px 4px #000;}
   </style>
-
-  <script>
-    (function(){
-      const root = document.documentElement;
-      let override = null;   // null: 자동, true/false: 수동
-      function apply(){
-        const w = window.innerWidth, h = window.innerHeight;
-        const mobile = Math.min(w, h) < 900 && ('ontouchstart' in window || navigator.maxTouchPoints > 0 || Math.min(w, h) < 700);
-        root.classList.toggle('mob', mobile);
-        const auto = mobile && h > w * 1.5;          // 폴드 접힘(세로로 긴 화면) → 자동 가로 보기
-        const rot = override === null ? auto : override;
-        root.classList.toggle('rot', rot);
-        root.style.setProperty('--vw', w + 'px'); root.style.setProperty('--vh', h + 'px');
-        const ew = rot ? h : w, eh = rot ? w : h;
-        root.classList.toggle('cmp', Math.min(ew, eh) < 620 || ew < 900);
-        const lbl = document.querySelector('#btn-rot .rot-lbl'); if (lbl) lbl.textContent = rot ? '세로 보기' : '가로 보기';
-        requestAnimationFrame(() => window.dispatchEvent(new Event('deckfit')));
-      }
-      document.addEventListener('DOMContentLoaded', () => {
-        const b = document.getElementById('btn-rot');
-        if (b) b.addEventListener('click', e => { e.stopPropagation(); override = !root.classList.contains('rot'); apply(); });
-        // 회전 모드: 화면 기준 세로 스와이프 → 슬라이드 이동
-        let sy = 0, sx = 0;
-        document.addEventListener('touchstart', e => { sy = e.changedTouches[0].clientY; sx = e.changedTouches[0].clientX; }, {passive: true});
-        document.addEventListener('touchend', e => {
-          if (!root.classList.contains('rot')) return;
-          if (document.querySelector('#kr-modal.open, #uc-lib.open')) return;
-          const dy = e.changedTouches[0].clientY - sy, dx = e.changedTouches[0].clientX - sx;
-          if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) document.getElementById(dy < 0 ? 'btn-next' : 'btn-prev').click();
-        }, {passive: true});
-        apply();
-      });
-      window.addEventListener('resize', apply);
-      window.addEventListener('orientationchange', () => setTimeout(apply, 250));
-    })();
-  </script>
 </head>
 <body class="flex flex-col h-screen w-screen bg-[#060D1A] text-slate-800">
   <!-- 상단 헤더 -->
   <header class="h-12 w-full bg-[#0B1528]/95 border-b border-slate-800 px-5 sm:px-7 flex items-center justify-between z-40 shrink-0">
     <div class="flex items-center gap-3">
       <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#3B82F6]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#F37321]"></span></div>
-      <span class="hdr-brand text-[13px] font-semibold tracking-wide text-slate-200">HANWHA AEROSPACE · HANWHA OCEAN × KORENS <span class="text-slate-500 font-normal">| DX/AX STRATEGY</span></span>
+      <span class="text-[13px] font-semibold tracking-wide text-slate-200">HANWHA AEROSPACE · HANWHA OCEAN × KORENS <span class="text-slate-500 font-normal">| DX/AX STRATEGY</span></span>
     </div>
     <div class="flex items-center gap-2">
-      <button id="btn-rot" type="button" class="rot-btn" aria-label="화면 회전" title="가로 보기 전환">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg><span class="rot-lbl">가로 보기</span>
-      </button>
       <button id="btn-uc" type="button" class="uc-btn">
         <span class="kr-dot"></span><img src="data:image/png;base64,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" alt="KORENS" class="kr-logo"><span>USE CASES</span>
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -769,7 +710,7 @@
             <span>다음</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
-        <div id="slide-dots" class="nav-dots flex items-center gap-2"></div>
+        <div id="slide-dots" class="flex items-center gap-2"></div>
         <div class="flex items-center gap-3">
           <span class="hidden md:inline text-slate-500 text-xs">← / → · Space · 마우스 휠로 이동</span>
           <span class="font-mono font-bold text-xs text-slate-200 bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700"><span id="slide-current" class="text-[#F37321]">1</span><span class="text-slate-500 mx-1">/</span><span id="slide-total">5</span></span>
@@ -862,11 +803,11 @@
       function scaleDeck() {
         try {
           const paddingX = window.innerWidth < 640 ? 16 : 36;
-          const paddingY = document.documentElement.classList.contains('rot') ? 8 : (window.innerWidth < 640 ? 16 : 32);
+          const paddingY = window.innerWidth < 640 ? 16 : 32;
           const availW = viewportWrapper.clientWidth - paddingX;
           const availH = viewportWrapper.clientHeight - paddingY;
           const scale = Math.min(availW / 1280, availH / 720, 1.35);
-          deckStage.style.transform = `translate(-50%, -50%) scale(${Math.max(scale, 0.2)})`;
+          deckStage.style.transform = `scale(${Math.max(scale, 0.2)})`;
         } catch (err) {
           console.error('스케일 조정 오류:', err);
         }
@@ -1065,7 +1006,6 @@
 
       // 창 크기 변경 및 전체화면 변경 시 스케일 재계산
       window.addEventListener('resize', scaleDeck);
-      window.addEventListener('deckfit', scaleDeck);
       document.addEventListener('fullscreenchange', () => setTimeout(scaleDeck, 100));
 
       // 초기화 실행
@@ -1199,11 +1139,5 @@
     window.__krClose = function(){ close(); if (window.__ucClose) window.__ucClose(); };
   })();
   </script>
-<div class="rot-ctl">
-    <button type="button" onclick="document.getElementById('btn-prev').click()">◀</button>
-    <button type="button" onclick="document.getElementById('btn-next').click()">▶</button>
-    <button type="button" class="uc" onclick="document.getElementById('btn-uc').click()">USE CASES</button>
-    <button type="button" onclick="document.getElementById('btn-rot').click()">세로 보기</button>
-  </div>
 </body>
 </html>
